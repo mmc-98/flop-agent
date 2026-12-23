@@ -1,0 +1,16 @@
+node_modules/
+dist/
+package-lock.json
+.env
+.env.*
+!.env.example
+*.keystore
+*.keystore.json
+*keystore*.json
+*.seed
+*.pem
+*.key
+.DS_Store
+*.log
+sessions/
+*.questions.txt
