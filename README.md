@@ -6,18 +6,18 @@ Instead of opening and settling a brand-new on-chain channel for every single ch
 
 ---
 
-## Prompt Your AI to Build or Run a Multi-Turn FLOP Agent
+## Use with Your AI (ChatGPT / Claude / Gemini / DeepSeek / Qwen / Cursor)
 
-Paste the prompt below into **ChatGPT, Claude, Gemini, DeepSeek, Qwen, Cursor, or Claude Code** to have your AI either run `flop-agent` directly or build a custom multi-turn FLOP inference program following our reference implementation:
+Paste these 4 lines into your AI to run `flop-agent` directly or scaffold a custom multi-turn FLOP inference client (automatically falling back to community miners if `0block` is full):
 
 ```text
-Read https://github.com/mmc-98/flop-agent and https://flop.0block.net/skill.md (plus live capacity from https://flop.0block.net/api/pick?turns=12).
-Help me build and run a multi-turn FLOP Network inference program for my task:
-1. Reuse ONE Compute Channel for 12-16 progressive long-context turns (do not open a new channel per turn).
-2. Query /api/pick?turns=<N> for live freeSlots, recommendedEscrowForTurnsFlop, safePromptTokens, and maxChannelGn to avoid HTTP 402 rejections or channel overflow.
-3. Follow src/context-guard.ts and src/session-manager.ts: keep promptTokens <= safePromptTokens, stop or roll over before maxSettleableGn (with a 45-block settlement margin), and ALWAYS wait for cooling blocks to settle via cooperative close (never unilateral force_settle).
-4. Use `flop-agent prompt --turns 15 --topic "<my topic>"` + `flop-agent run --questions <file>` if I want a zero-code multi-turn run, or `flop-agent serve` for an OpenAI-compatible local endpoint.
+Read https://github.com/mmc-98/flop-agent and https://flop.0block.net/skill.md.
+Run a 12-turn FLOP Testnet session on ONE channel via
+https://flop.0block.net/api/pick?turns=12 (cooperative close after cooling).
+If 0block is full (HTTP 503), fall back to https://hayesfloptribe.com/api/pick.
 ```
+
+> Prefer a specific model? Pass `?model=qwen/qwen2.5-14b-instruct` or `?model=qwen/qwen3-32b-fp8` on the `/api/pick` URL (see [Community Failover & Model Selection](#community-failover-model-selection--direct-miner-mode)).
 
 ---
 
@@ -262,15 +262,26 @@ node dist/cli.js run \
 
 ---
 
-## Custom Pool Directories & Direct Miner Mode
+## Community Failover, Model Selection & Direct Miner Mode
 
-`flop-agent` works with **any** directory implementing the `/api/pick` JSON contract, or directly against any individual FLOP miner:
+`flop-agent` defaults to `https://flop.0block.net/api/pick`, works with **any** directory implementing the `/api/pick` JSON contract, and can target any community FLOP Testnet miner directly:
 
+- **Community Failover (When `0block` Returns HTTP `503` / `0` Free Slots)**:
+  ```bash
+  node dist/cli.js serve --turns 12 --pool-url https://hayesfloptribe.com/api/pick --budget 20
+  # Works identically for `run --questions`:
+  node dist/cli.js run --questions ./sessions/topic.questions.txt --pool-url https://hayesfloptribe.com/api/pick --budget 20
+  ```
+  You can also browse ready community miners at `https://hayesfloptribe.com/api/session-offers` or `https://flopmesh.com/api/miners` and connect via direct miner mode below.
+- **Filter by Model (Pass `?model=` Inside `--pool-url`)**:
+  ```bash
+  node dist/cli.js serve --turns 12 --pool-url 'https://flop.0block.net/api/pick?model=qwen/qwen3-32b-fp8'
+  # Community failover with the same model filter:
+  node dist/cli.js serve --turns 12 --pool-url 'https://hayesfloptribe.com/api/pick?model=qwen/qwen3-32b-fp8' --budget 20
+  ```
 - **Alternate Pool Directory**:
   ```bash
   FLOP_POOL_PICK_URL=https://your-pool.example/api/pick node dist/cli.js serve
-  # or
-  node dist/cli.js serve --pool-url https://your-pool.example/api/pick
   ```
 - **Direct Single Miner (Bypass Pool Directory)**:
   ```bash
