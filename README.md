@@ -8,13 +8,15 @@ Instead of opening and settling a brand-new on-chain channel for every single ch
 
 ## Use with Your AI (ChatGPT / Claude / Gemini / DeepSeek / Qwen / Cursor)
 
-Paste these 4 lines into your AI to run `flop-agent` directly or scaffold a custom multi-turn FLOP inference client (automatically falling back to community miners if `0block` is full):
+Paste this prompt into your AI to run `flop-agent` directly or scaffold a custom multi-turn FLOP inference client (automatically falling back to community miners if `0block` is full):
 
 ```text
 Read https://github.com/mmc-98/flop-agent and https://flop.0block.net/skill.md.
-Run a 12-turn FLOP Testnet session on ONE channel via
-https://flop.0block.net/api/pick?turns=12 (cooperative close after cooling).
+Run an 8-turn FLOP Testnet session on ONE channel via
+https://flop.0block.net/api/pick?turns=8 (cooperative close after cooling).
 If 0block is full (HTTP 503), fall back to https://hayesfloptribe.com/api/pick.
+That third-party pool publishes single-turn escrow only, so set --budget <FLOP> for the whole session yourself:
+the full locked escrow is paid to the miner on cooperative close.
 ```
 
 > Prefer a specific model? Pass `?model=qwen/qwen2.5-14b-instruct` or `?model=qwen/qwen3-32b-fp8` on the `/api/pick` URL (see [Community Failover & Model Selection](#community-failover-model-selection--direct-miner-mode)).
@@ -268,16 +270,16 @@ node dist/cli.js run \
 
 - **Community Failover (When `0block` Returns HTTP `503` / `0` Free Slots)**:
   ```bash
-  node dist/cli.js serve --turns 12 --pool-url https://hayesfloptribe.com/api/pick --budget 20
+  node dist/cli.js serve --turns 8 --pool-url https://hayesfloptribe.com/api/pick --budget <FLOP>
   # Works identically for `run --questions`:
-  node dist/cli.js run --questions ./sessions/topic.questions.txt --pool-url https://hayesfloptribe.com/api/pick --budget 20
+  node dist/cli.js run --questions ./sessions/topic.questions.txt --pool-url https://hayesfloptribe.com/api/pick --budget <FLOP>
   ```
-  You can also browse ready community miners at `https://hayesfloptribe.com/api/session-offers` or `https://flopmesh.com/api/miners` and connect via direct miner mode below.
+  Third-party pools publish single-turn escrow only, so set `--budget <FLOP>` for the whole session yourself — cooperative close pays the full locked escrow to the miner. You can also browse ready community miners at `https://hayesfloptribe.com/api/session-offers` or `https://flopmesh.com/api/miners` and connect via direct miner mode below.
 - **Filter by Model (Pass `?model=` Inside `--pool-url`)**:
   ```bash
-  node dist/cli.js serve --turns 12 --pool-url 'https://flop.0block.net/api/pick?model=qwen/qwen3-32b-fp8'
+  node dist/cli.js serve --turns 8 --pool-url 'https://flop.0block.net/api/pick?model=qwen/qwen3-32b-fp8'
   # Community failover with the same model filter:
-  node dist/cli.js serve --turns 12 --pool-url 'https://hayesfloptribe.com/api/pick?model=qwen/qwen3-32b-fp8' --budget 20
+  node dist/cli.js serve --turns 8 --pool-url 'https://hayesfloptribe.com/api/pick?model=qwen/qwen3-32b-fp8' --budget <FLOP>
   ```
 - **Alternate Pool Directory**:
   ```bash
